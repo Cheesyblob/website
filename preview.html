@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find a Clinic Near You</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #ffffff;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1100px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .header {
+      border-bottom: 1px solid #e2e8f0;
+      background: #e0f2fe;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 0;
+      flex-wrap: wrap;
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .site-subtitle {
+      margin: 5px 0 0;
+      color: #475569;
+      font-size: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-links a,
+    .nav-links button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover,
+    .nav-links button:hover {
+      text-decoration: underline;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-outline {
+      background: white;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+      color: white;
+    }
+
+    .emergency-button {
+      background: #dc2626 !important;
+      color: white !important;
+      border: 2px solid #dc2626 !important;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+      text-decoration: none !important;
+      box-shadow: none;
+    }
+
+    .emergency-button:hover {
+      background: #dc2626 !important;
+      color: white !important;
+      border-color: #dc2626 !important;
+      text-decoration: none !important;
+    }
+
+    .hero {
+      background: linear-gradient(to bottom, #e0f2fe, #ffffff);
+      padding: 70px 0;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #0369a1;
+      margin-bottom: 10px;
+    }
+
+    .hero h2,
+    .section-title,
+    .card-title {
+      margin: 0;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .hero h2 {
+      font-size: 52px;
+      line-height: 1.1;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: #475569;
+      margin-top: 18px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .mock-card {
+      border: 1px solid #e2e8f0;
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .mock-visual {
+      background: #f1f5f9;
+      border-radius: 18px;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mock-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.8) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.8) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .clinic-preview {
+      position: relative;
+      z-index: 1;
+      background: white;
+      width: 100%;
+      max-width: 270px;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      text-align: left;
+    }
+
+    .preview-actions {
+      position: relative;
+      z-index: 1;
+      margin-top: 22px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tag {
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .tag.primary {
+      background: #0284c7;
+      color: white;
+      border: none;
+    }
+
+    .section {
+      padding: 70px 0;
+    }
+
+    .section.alt {
+      background: #f8fafc;
+    }
+
+    .section.soft {
+      background: #e0f2fe;
+    }
+
+    .section.dark {
+      background: #0f172a;
+      color: white;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .card.soft {
+      background: #f8fafc;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 24px;
+    }
+
+    .card h4 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 19px;
+    }
+
+    .lead {
+      color: #475569;
+      max-width: 850px;
+    }
+
+    .banner {
+      background: #0284c7;
+      color: white;
+      border-radius: 24px;
+      padding: 34px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .banner p {
+      color: #e0f2fe;
+    }
+
+    ul {
+      padding-left: 22px;
+    }
+
+    .availability-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .time-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .time-badge {
+      background: white;
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .details-box {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    details + details {
+      margin-top: 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .quote {
+      border-left: 4px solid #0ea5e9;
+      padding-left: 18px;
+      margin-top: 20px;
+      font-style: italic;
+      color: #334155;
+    }
+
+    .contact-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .choice-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .choice-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choice-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: white;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .consult-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      width: min(700px, 100%);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal h2 {
+      margin-top: 10px;
+      margin-bottom: 14px;
+      font-size: 38px;
+    }
+
+    .modal-top {
+      color: #dc2626;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .count-circle {
+      display: inline-flex;
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: white;
+      justify-content: center;
+      align-items: center;
+      font-weight: 700;
+      font-size: 22px;
+      margin: 0 8px;
+      vertical-align: middle;
+    }
+
+    .modal-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .service-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: #e0f2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .service-icon img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: block;
+    }
+
+    @media (max-width: 950px) {
+      .hero-grid,
+      .grid-2,
+      .banner,
+      .consult-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-3,
+      .availability-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-4 {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .choice-grid-5 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .hero h2 {
+        font-size: 38px;
+      }
+
+      .site-title {
+        font-size: 26px;
+      }
+
+      .form-grid,
+      .choice-grid-2,
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="emergencyModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-top">Simulated emergency mode</div>
+      <h2>Emergency services countdown</h2>
+      <p style="color:#475569; font-size:18px;">
+        Emergency services will be sent to your found address in
+        <span id="countdownNumber" class="count-circle">10</span>
+        seconds.
+      </p>
+      <p style="color:#64748b;">
+        This is a visual demo only. It does not contact 911 or send any real emergency request.
+      </p>
+      <div class="modal-buttons">
+        <button class="btn btn-outline" onclick="closeEmergency()">Cancel emergency request</button>
+        <button class="btn btn-danger" onclick="closeEmergency()">Close demo</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="container header-inner">
+      <div>
+        <h1 class="site-title">Find a Clinic Near You</h1>
+        <p id="subtitle" class="site-subtitle">
+          Find nearby clinics, check availability, and learn about common health concerns
+        </p>
+      </div>
+
+      <div class="nav-links" id="mainNav">
+        <a href="#about">About</a>
+        <a href="#prepare">Prepare</a>
+        <a href="#accessibility">Accessibility</a>
+        <a href="#conditions">Common Conditions</a>
+        <a href="#contact">Contact</a>
+        <button class="btn emergency-button" onclick="openEmergency()">Emergency</button>
+      </div>
+
+      <div class="nav-links hidden" id="backNav">
+        <button class="btn btn-outline" onclick="showView('home')">Back to home</button>
+        <button class="btn emergency-button" onclick="openEmergency()">Emergency</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="homeView">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">Telehealth clinic finder</div>
+            <h2>Find nearby care faster</h2>
+            <p>
+              Use this site to quickly locate a nearby clinic, view availability, and read simple
+              information about common health concerns. Our goal is to make care easier to find,
+              easier to understand, and easier to access.
+            </p>
+            <div class="button-row">
+              <button class="btn btn-primary" onclick="showView('services')">Find Nearest Clinic</button>
+              <button class="btn btn-outline" onclick="showView('services')">Check Availability</button>
+              <button class="btn btn-outline" onclick="showView('artifact')">Project Overview</button>
+            </div>
+          </div>
+
+          <div class="mock-card">
+            <div class="mock-visual">
+              <div class="mock-grid"></div>
+              <div class="clinic-preview">
+                <div style="font-size:14px; font-weight:700;">Nearby clinic</div>
+                <div style="margin-top:6px; font-size:18px; font-weight:700;">uOttawa Clinic</div>
+                <div style="margin-top:6px; color:#64748b; font-size:14px;">75 Laurier Ave E, Ottawa, ON</div>
+                <div style="margin-top:10px; color:#64748b; font-size:13px;">1.2 km away - Open today</div>
+              </div>
+              <div class="preview-actions">
+                <span class="tag primary">Directions</span>
+                <span class="tag">View Hours</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" class="section">
+        <div class="container grid-2">
+          <div>
+            <h2 class="section-title" style="font-size:36px;">About Telehealth</h2>
+            <p class="lead" style="margin-top:18px;">
+              Telehealth allows patients to receive healthcare remotely through video calls, phone
+              appointments, secure messaging, and online health platforms. For many people, it improves
+              convenience and access.
+            </p>
+            <p class="lead">
+              This service helps users locate nearby clinics, review appointment options, and connect
+              with online care when in-person appointments are harder to find.
+            </p>
+          </div>
+
+          <div style="display:grid; gap:16px;">
+            <div class="card soft">
+              <h4>Who this site is for</h4>
+              <p class="lead">
+                Patients looking for nearby care, people comparing clinic availability, and users who may
+                need online consultation options.
+              </p>
+            </div>
+            <div class="card soft">
+              <h4>Why it matters</h4>
+              <p class="lead">
+                It can be difficult to know where to go, what is available, and when virtual care is the
+                better option. A clear clinic finder makes healthcare easier to navigate.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:20px; padding-bottom:20px;">
+        <div class="container">
+          <div class="banner">
+            <div>
+              <div class="eyebrow" style="color:#dbeafe;">Need care now?</div>
+              <h2 style="font-size:40px; margin:0;">Cannot find in-person availability?</h2>
+              <p style="margin-top:15px;">
+                Connect with a doctor online right away for quick support, advice, and next steps when
+                nearby clinics are fully booked.
+              </p>
+            </div>
+            <div style="display:flex; justify-content:flex-end; align-items:center;">
+              <button class="btn btn-outline" style="padding:16px 22px; color:#0369a1;" onclick="showView('consultation')">
+                Connect Online Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="prepare" class="section">
+        <div class="container">
+          <h2 class="section-title" style="font-size:36px;">How to Prepare for a Clinic or Telehealth Visit</h2>
+          <p class="lead" style="margin-top:10px;">
+            This section supports patients directly with a simple checklist before a clinic visit or virtual appointment.
+          </p>
+
+          <div class="grid-3" style="margin-top:28px;">
+            <div class="card">
+              <h4>Before the visit</h4>
+              <ul class="lead">
+                <li>Know your location or postal code</li>
+                <li>Write down your symptoms and questions</li>
+                <li>Bring your health card or clinic information if needed</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h4>During the visit</h4>
+              <ul class="lead">
+                <li>Describe your symptoms clearly</li>
+                <li>Ask questions about treatment or next steps</li>
+                <li>Request accessibility support if needed</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h4>After the visit</h4>
+              <ul class="lead">
+                <li>Review your instructions</li>
+                <li>Confirm medication or referral details</li>
+                <li>Save your follow-up clinic information</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="accessibility" class="section soft">
+        <div class="container">
+          <h2 class="section-title" style="font-size:36px;">Accessibility Features</h2>
+          <p class="lead" style="margin-top:10px; color:#334155;">
+            Good healthcare websites should be simple to navigate and easy to understand for different users.
+          </p>
+
+          <div class="grid-4" style="margin-top:28px;">
+            <div class="card">
+              <h4>Large readable text</h4>
+              <p class="lead">Use bigger font sizes and clear headings to make information easier to read.</p>
+            </div>
+            <div class="card">
+              <h4>High contrast design</h4>
+              <p class="lead">Dark text on a light background improves readability for many users.</p>
+            </div>
+            <div class="card">
+              <h4>Simple navigation</h4>
+              <p class="lead">Keep menus and buttons clear so users can move through the site without confusion.</p>
+            </div>
+            <div class="card">
+              <h4>Alternative support</h4>
+              <p class="lead">Offer online consultation, caregiver support, or accessible written instructions when needed.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="conditions" class="section">
+        <div class="container">
+          <h2 class="section-title" style="font-size:36px;">Common Conditions</h2>
+          <p class="lead" style="margin-top:10px;">
+            Browse simple explanations for common health concerns before deciding whether you may need a clinic or online consultation.
+          </p>
+
+          <div style="margin-top:28px;">
+            <details class="details-box">
+              <summary>Cold and flu symptoms</summary>
+              <p class="lead">
+                Common symptoms include cough, sore throat, congestion, fever, fatigue, and body aches.
+                Mild symptoms may be managed at home, but users should seek medical advice if symptoms
+                worsen or breathing becomes difficult.
+              </p>
+            </details>
+
+            <details class="details-box">
+              <summary>Headaches</summary>
+              <p class="lead">
+                Headaches can happen for many reasons including stress, dehydration, illness, or lack of
+                sleep. Sudden severe headaches, headaches with confusion, or headaches after injury should
+                be assessed urgently.
+              </p>
+            </details>
+
+            <details class="details-box">
+              <summary>Stomach pain</summary>
+              <p class="lead">
+                Mild stomach pain may be linked to indigestion, infection, or diet. Persistent pain,
+                severe pain, vomiting, blood, or fever may require more urgent medical assessment.
+              </p>
+            </details>
+
+            <details class="details-box">
+              <summary>Rashes</summary>
+              <p class="lead">
+                Rashes can result from allergies, irritation, infection, or skin conditions. Medical
+                advice is recommended if the rash spreads quickly, becomes painful, or occurs with fever
+                or breathing problems.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="card">
+            <h2 class="section-title" style="font-size:36px;">Patient Experience</h2>
+            <p class="lead" style="margin-top:18px;">
+              Patients often need fast, simple guidance when deciding whether to book in person or
+              connect with virtual care. A clear clinic finder and online consultation option can make
+              that process easier.
+            </p>
+            <div class="quote">
+              Healthcare is easier to navigate when patients can quickly compare nearby clinics,
+              appointment times, and online care options.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="section dark">
+        <div class="container grid-2">
+          <div>
+            <h2 class="section-title" style="font-size:36px; color:white;">Get Support</h2>
+            <p style="margin-top:18px; color:#cbd5e1;">
+              Reach out for support questions or general information about this service.
+            </p>
+            <div style="margin-top:22px; color:#cbd5e1;">
+              <p>Email: aso007@uottawa.ca</p>
+              <p>Hours: Monday to Friday, 9 AM to 5 PM</p>
+            </div>
+          </div>
+
+          <div class="contact-box">
+            <h3 style="margin-top:0;">Closing Message</h3>
+            <p style="color:#e2e8f0;">
+              Accessible telehealth and clear clinic information help patients choose care more
+              confidently and connect with support faster.
+            </p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="servicesView" class="hidden">
+      <section class="section alt">
+        <div class="container">
+          <h2 class="section-title" style="font-size:36px;">Clinic Finder Services</h2>
+          <p class="lead" style="margin-top:10px;">
+            Use this section to explore the main tools available through the clinic finder.
+          </p>
+
+          <div class="grid-3" style="margin-top:28px;">
+            <div class="card">
+              <div class="service-icon">
+                <img alt="Location pin icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s-6-5.33-6-11a6 6 0 1 1 12 0c0 5.67-6 11-6 11z'/><circle cx='12' cy='10' r='2.5'/></svg>">
+              </div>
+              <h4>Find a Nearby Clinic</h4>
+              <p class="lead">
+                Search for a nearby walk-in clinic, family clinic, or virtual care option based on your location.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="service-icon">
+                <img alt="Calendar icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M16 3v4M8 3v4M3 10h18'/></svg>">
+              </div>
+              <h4>Check Availability</h4>
+              <p class="lead">
+                View sample same-day, evening, or next-day appointment availability before choosing care.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="service-icon">
+                <img alt="Telehealth monitor icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='13' rx='2'/><path d='M8 20h8M12 17v3'/><path d='M10 9h4M12 7v4'/></svg>">
+              </div>
+              <h4>Virtual Follow-Up</h4>
+              <p class="lead">
+                Explore how telehealth follow-up care could be offered after an in-person or online visit.
+              </p>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:30px;">
+            <div style="display:flex; justify-content:space-between; gap:16px; align-items:center; flex-wrap:wrap;">
+              <div>
+                <h3 style="margin:0;">Today's Availability</h3>
+                <p class="lead" style="margin-top:6px;">Sample appointment times for nearby clinics and virtual care.</p>
+              </div>
+              <div class="tag" style="background:#ecfdf5; color:#047857; border:none;">Updated just now</div>
+            </div>
+
+            <div class="availability-wrap">
+              <div class="card soft">
+                <h4>uOttawa Clinic</h4>
+                <div class="time-badges">
+                  <span class="time-badge">Today - 2:30 PM</span>
+                  <span class="time-badge">Today - 5:00 PM</span>
+                  <span class="time-badge">Tomorrow - 9:15 AM</span>
+                </div>
+              </div>
+
+              <div class="card soft">
+                <h4>Sandy Hill Medical Centre</h4>
+                <div class="time-badges">
+                  <span class="time-badge">Today - 3:10 PM</span>
+                  <span class="time-badge">Tomorrow - 10:40 AM</span>
+                  <span class="time-badge">Tomorrow - 1:20 PM</span>
+                </div>
+              </div>
+
+              <div class="card soft">
+                <h4>Online Telehealth</h4>
+                <div class="time-badges">
+                  <span class="time-badge">Available now</span>
+                  <span class="time-badge">Today - 4:15 PM</span>
+                  <span class="time-badge">Today - 7:00 PM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="consultationView" class="hidden">
+      <section class="section alt">
+        <div class="container consult-grid">
+          <div class="card">
+            <div class="eyebrow">Online consultation</div>
+            <h2 class="section-title" style="font-size:38px;">You are about to connect with Dr. Luke Russell</h2>
+            <p class="lead" style="margin-top:18px;">
+              Before beginning your consultation, please complete the short intake form below.
+              This information helps the doctor understand your concerns and prepare for your visit.
+            </p>
+
+            <form style="margin-top:30px;">
+              <div class="form-group">
+                <label>Full name</label>
+                <input type="text" placeholder="Enter your full name" />
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Date of birth</label>
+                  <input type="text" placeholder="MM / DD / YYYY" />
+                </div>
+                <div class="form-group">
+                  <label>Phone number</label>
+                  <input type="text" placeholder="Enter your phone number" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>What is the reason for your visit today?</label>
+                <textarea rows="4" placeholder="Briefly describe your symptoms or concern"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>How long have you been experiencing this issue?</label>
+                <select>
+                  <option>Select an option</option>
+                  <option>Less than 24 hours</option>
+                  <option>1 to 3 days</option>
+                  <option>About a week</option>
+                  <option>More than a week</option>
+                  <option>More than a month</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>How would you rate your symptoms?</label>
+                <div class="choice-grid-5">
+                  <label class="choice-box"><input type="radio" name="severity"> Very mild</label>
+                  <label class="choice-box"><input type="radio" name="severity"> Mild</label>
+                  <label class="choice-box"><input type="radio" name="severity"> Moderate</label>
+                  <label class="choice-box"><input type="radio" name="severity"> Severe</label>
+                  <label class="choice-box"><input type="radio" name="severity"> Very severe</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Do you have any of the following?</label>
+                <div class="choice-grid-2">
+                  <label class="choice-box"><input type="checkbox"> Fever</label>
+                  <label class="choice-box"><input type="checkbox"> Cough</label>
+                  <label class="choice-box"><input type="checkbox"> Shortness of breath</label>
+                  <label class="choice-box"><input type="checkbox"> Pain</label>
+                  <label class="choice-box"><input type="checkbox"> Nausea or vomiting</label>
+                  <label class="choice-box"><input type="checkbox"> None of the above</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Are you currently taking any medications?</label>
+                <textarea rows="3" placeholder="List any medications if applicable"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Is there anything else the doctor should know?</label>
+                <textarea rows="3" placeholder="Optional additional details"></textarea>
+              </div>
+
+              <div class="button-row">
+                <button type="button" class="btn btn-primary">Begin Consultation</button>
+                <button type="button" class="btn btn-outline">Save and Finish Later</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>What to expect</h3>
+            <ul class="lead">
+              <li>You will be matched with <strong style="color:#0f172a;">Dr. Luke Russell</strong> for this virtual consultation.</li>
+              <li>Please complete the intake questions before continuing.</li>
+              <li>Have your health card, medication list, and questions ready if needed.</li>
+              <li>If your symptoms are urgent or severe, contact emergency services instead of waiting for a virtual visit.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="artifactView" class="hidden">
+      <section class="section">
+        <div class="container" style="max-width:950px;">
+          <div class="card" style="padding:34px;">
+            <div class="eyebrow">Project overview</div>
+            <h2 class="section-title" style="font-size:44px;">Why This Website Was Created</h2>
+
+            <div style="display:grid; gap:20px; margin-top:28px;">
+              <div class="card soft">
+                <h3>1. Introduction</h3>
+                <p class="lead">
+                  Accessing healthcare can be stressful when patients are unsure where to go, which clinics
+                  are nearby, or whether appointments are available. Telehealth has made care more flexible,
+                  but many people still face confusion when trying to compare in-person and online options.
+                  This matters because unclear healthcare information can delay treatment, increase frustration,
+                  and make it harder for patients to get timely support.
+                </p>
+              </div>
+
+              <div class="card soft">
+                <h3>2. The Problem</h3>
+                <p class="lead">
+                  This issue affects people who need quick and reliable access to care, especially students,
+                  busy adults, and patients who may not know which clinic best fits their needs. Common barriers
+                  include unclear website navigation, difficulty finding nearby clinics, uncertainty about
+                  appointment availability, and limited guidance about when virtual care is the better option.
+                  These barriers can make healthcare systems feel difficult to navigate and may prevent people
+                  from seeking help as early as they should.
+                </p>
+              </div>
+
+              <div class="card soft">
+                <h3>3. This Artifact</h3>
+                <p class="lead">
+                  This artifact is an accessible clinic-finder and telehealth website called
+                  <strong style="color:#0f172a;"> Find a Clinic Near You</strong>. It is designed to help users
+                  locate nearby clinics, view appointment availability, connect with online consultation options,
+                  and read plain-language information about common health concerns. We chose a website format
+                  because it directly reflects the digital space where many patients already search for healthcare support.
+                </p>
+              </div>
+
+              <div class="card soft">
+                <h3>4. Why This Matters</h3>
+                <p class="lead">
+                  The key takeaway from this artifact is that healthcare information should be simple,
+                  visible, and easy to act on. A clear clinic-finder website can reduce confusion,
+                  improve access to timely care, and help patients feel more confident when choosing
+                  between in-person and virtual options. Even as a mockup, this artifact shows how
+                  better communication and accessible design can make healthcare systems easier to navigate.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    let countdown = 10;
+    let countdownInterval = null;
+
+    function showView(view) {
+      const homeView = document.getElementById("homeView");
+      const servicesView = document.getElementById("servicesView");
+      const consultationView = document.getElementById("consultationView");
+      const artifactView = document.getElementById("artifactView");
+      const subtitle = document.getElementById("subtitle");
+      const mainNav = document.getElementById("mainNav");
+      const backNav = document.getElementById("backNav");
+
+      homeView.classList.add("hidden");
+      servicesView.classList.add("hidden");
+      consultationView.classList.add("hidden");
+      artifactView.classList.add("hidden");
+
+      if (view === "home") {
+        homeView.classList.remove("hidden");
+        subtitle.textContent = "Find nearby clinics, check availability, and learn about common health concerns";
+        mainNav.classList.remove("hidden");
+        backNav.classList.add("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (view === "services") {
+        servicesView.classList.remove("hidden");
+        subtitle.textContent = "Clinic finder services and appointment availability";
+        mainNav.classList.add("hidden");
+        backNav.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (view === "consultation") {
+        consultationView.classList.remove("hidden");
+        subtitle.textContent = "Online consultation intake";
+        mainNav.classList.add("hidden");
+        backNav.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (view === "artifact") {
+        artifactView.classList.remove("hidden");
+        subtitle.textContent = "Project overview and artifact rationale";
+        mainNav.classList.add("hidden");
+        backNav.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function openEmergency() {
+      const modal = document.getElementById("emergencyModal");
+      const countdownNumber = document.getElementById("countdownNumber");
+
+      countdown = 10;
+      countdownNumber.textContent = countdown;
+      modal.classList.add("show");
+
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+      }
+
+      countdownInterval = setInterval(() => {
+        countdown--;
+        countdownNumber.textContent = countdown;
+
+        if (countdown <= 0) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+      }, 1000);
+    }
+
+    function closeEmergency() {
+      const modal = document.getElementById("emergencyModal");
+      modal.classList.remove("show");
+
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+
+      countdown = 10;
+      document.getElementById("countdownNumber").textContent = countdown;
+    }
+  </script>
+</body>
+</html>
